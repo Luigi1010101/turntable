@@ -1,0 +1,4 @@
+interface:
+  display_name: "Turntable"
+  short_description: "Adversarial reviews with evidence gates"
+  default_prompt: "Use $turntable to review this product or code adversarially and return only evidence-backed risks."
