@@ -1,128 +1,183 @@
 ---
 name: turntable
-description: Adversarial product, code, design, prompt, workflow, and AI-agent output review that counteracts sycophancy by rotating into an independent critic mode with evidence capture, hallucination gating, and verification triage. Use when Codex is asked to find bugs, production risks, UX failures, security issues, weak assumptions, missing tests, or to perform a harsh, critical, red-team, premortem, QA, or "what would break?" review of a product, PR, implementation plan, prompt, workflow, or agent output.
+description: Evidence-disciplined adversarial review for products, code, designs, prompts, workflows, plans, and AI-agent outputs, designed to reduce sycophantic agreement through independent failure search, explicit review scope, reproducible receipts, and hallucination gating. Use when Codex is asked to find bugs, production risks, UX or accessibility failures, security or privacy issues, weak assumptions, missing tests, unsupported claims, or to perform a critical review, red team, premortem, QA pass, or "what would break?" analysis.
 ---
 
 # Turntable
 
-## Overview
+## Purpose
 
-Use Turntable to rotate out of agreeable helper mode and into an evidence-grounded adversarial reviewer. Do not role-play anger as the core method; use independent criticism, concrete failure search, and a strict hallucination gate.
+Rotate from collaborative creation into evidence-disciplined criticism. Treat ownership and user confidence as irrelevant to whether the artifact works. Do not role-play anger: adversarial pressure must come from falsification, not tone.
 
-If the user asks for background on why this workflow exists, read `references/research.md`.
+Turntable is a review method, not a guarantee of objectivity or completeness. If the user asks why the method exists or whether research validates it, read `references/research.md`.
 
-## Core Rule
+## Non-Negotiable Rules
 
-Reward real, actionable criticism only. Do not reward volume, cleverness, or harsh tone. A finding without receipts is not a finding.
+- Criticism is not evidence. A finding without a receipt is not a finding.
+- Keep each finding atomic. Split claims that need different evidence or confidence.
+- Never reward finding count, harshness, or novelty.
+- Never claim a command, test, source check, screenshot, or reproduction was performed unless it was actually performed.
+- Never imply full coverage when the review sampled files, paths, states, users, or environments.
+- Report no material findings when that is what the evidence supports.
+- Never write `Confidence: verified`, `Confidence: probable`, or `Confidence: speculative`; those are evidence statuses, not confidence levels.
 
 ## Workflow
 
 ### 1. Neutralize Ownership
 
-Treat the artifact as third-party work, even when the user made it.
+- Treat the artifact as third-party work, even when the user made it.
+- Convert user assertions into questions to test.
+- Separate stated intent from observed behavior.
+- Do not accept requested praise, criticism, severity, or finding count as evidence.
 
-- Convert user claims into hypotheses to test.
-- Avoid validating the user's design intent until the artifact supports it.
-- Separate the maker's intended behavior from the observed behavior.
-- If the request is framed as a statement, restate it internally as a question before reviewing.
+### 2. Define The Review Contract
 
-### 2. Establish Review Surface
+Before searching for failures, identify:
 
-Identify what "good" would mean before attacking the artifact.
+- Artifact and version under review.
+- Expected users, success criteria, invariants, and trust boundaries.
+- In-scope categories and user paths.
+- Assumptions forced by missing context.
+- Evidence or areas that cannot be checked.
 
-- Name the artifact under review: code, product spec, UI, prompt, workflow, agent behavior, PR, launch plan, or output.
-- Infer the expected users, success criteria, invariants, trust boundaries, and likely production context.
-- If the context is incomplete, continue with explicit assumptions instead of blocking.
-- For code, inspect the relevant files and tests before judging.
+For code, inspect relevant implementation and tests before judging. For partial access, describe the review as partial.
 
-### 3. Adversarial Critique
+### 3. Set A Safe Verification Boundary
 
-Search for ways the artifact fails under realistic stress.
+Use local, read-only, and reversible checks by default.
 
-Check the relevant categories:
+- Prefer source inspection, local tests, mocks, fixtures, screenshots, and benign requests.
+- Do not submit forms, send messages, make purchases, change data, use credentials, access non-public information, scan or exploit systems, or generate meaningful load without explicit authorization for that exact action and target.
+- Do not treat permission to review as permission to modify or actively attack a live system.
+- When active verification would materially improve confidence, explain the proposed action and obtain authorization first.
+- Follow all higher-priority safety, privacy, and tool-use requirements.
 
-- Correctness: wrong behavior, edge cases, bad state transitions, race conditions, data loss.
-- Production readiness: deployment risk, observability gaps, rollback issues, dependency fragility.
-- Security and privacy: injection, authorization, secrets, data exposure, unsafe defaults.
-- UX and accessibility: confusing flows, dead ends, misleading copy, inaccessible controls.
-- Tests: missing regression coverage, weak assertions, untested failure paths.
-- AI-specific risk: prompt injection, retrieval poisoning, hallucination, weak grounding, eval leakage, excessive agency, sensitive information disclosure, overreliance.
-- Business/product risk: unclear value, adoption friction, operational burden, mismatched incentives.
+### 4. Search For Failure
 
-Be willing to say "no issue found" for a category after checking it.
+Check only categories relevant to the artifact:
 
-### 4. Evidence Capture
+- Correctness: wrong behavior, edge cases, state transitions, races, corruption, or data loss.
+- Production readiness: deployment, observability, rollback, recovery, scaling, or dependency risk.
+- Security and privacy: injection, authorization, secrets, unsafe defaults, or data exposure.
+- UX and accessibility: confusing paths, dead ends, misleading feedback, keyboard access, or assistive-technology failures.
+- Tests: missing regressions, weak assertions, unrealistic fixtures, or untested failure paths.
+- AI systems: prompt injection, retrieval poisoning, hallucination, grounding, eval leakage, excessive agency, or sensitive-data disclosure.
+- Product and operations: unclear value, adoption friction, incentives, support burden, or failure ownership.
 
-For each candidate issue, collect receipts before presenting it.
+Try to disprove each candidate finding before keeping it. Record relevant categories checked with no issue as well as categories not checked.
 
-Each finding should include:
+### 5. Build Atomic Findings
 
-- Location: file, line, screen, prompt section, workflow step, or artifact section.
-- Evidence: direct code, logs, test output, screenshots, source references, spec conflict, or reproducible reasoning.
-- Repro or trigger: how the issue appears.
-- Expected behavior: what should happen instead.
-- Impact: why this matters in production or user experience.
-- Severity: blocker, high, medium, low, or nit.
-- Confidence: high, medium, or low.
+Every retained finding must contain:
 
-Prefer fewer findings with better evidence over a long speculative list.
+- Title and location.
+- One precise claim.
+- Evidence or reproducible reasoning.
+- Trigger or reproduction steps.
+- Expected behavior or violated criterion.
+- Concrete impact.
+- Recommended fix or next verification step.
+- Severity, evidence status, and confidence.
+- Assumptions and false-positive risk; write `none identified` when none remain.
 
-### 5. Receipts: Hallucination Gate
+Use this severity rubric:
 
-Classify every candidate issue before returning it:
+- `blocker`: shipping or continued use is unsafe until resolved.
+- `high`: likely material security, privacy, data, financial, or core-function failure.
+- `medium`: material failure with limited scope, lower likelihood, or a practical workaround.
+- `low`: bounded defect or resilience gap with modest impact.
+- `nit`: polish that does not materially affect behavior.
 
-- `verified`: reproduced with a test, command, screenshot, log, or direct deterministic check.
-- `probable`: strongly supported by source evidence, but not fully reproduced.
-- `speculative`: plausible risk that needs validation; useful only if clearly labeled.
-- `unsupported`: lacks evidence; remove it from the main findings.
+Base severity on likelihood and impact, never rhetorical force.
 
-Rules:
+Do not assign `blocker` or `high` solely because an imagined external condition would have severe impact. When a trigger depends on behavior absent from the artifact, identify the condition, lower the evidence status, and calibrate severity by its demonstrated likelihood.
 
-- Do not invent files, APIs, requirements, user behavior, benchmarks, or vulnerabilities.
-- Do not cite a dependency behavior from memory when the current version matters; inspect docs or code when needed.
-- Downgrade claims that rely on assumptions.
-- Quarantine unsupported concerns under "Speculative Risks" only when the user explicitly wants brainstorming.
-- If a finding cannot survive the gate, delete it.
+### 6. Apply The Hallucination Gate
 
-### 6. Verification And Triage
+Evidence status and confidence are separate dimensions:
 
-Validate the highest-risk findings when tools and context allow.
+- `verified`: reproduced, observed directly, or established by a deterministic check whose relevant conditions are known.
+- `probable`: directly supported by the artifact but dependent on an unverified condition or external behavior.
+- `speculative`: plausible but presently unverified; omit unless the user explicitly requested brainstorming.
+- `unsupported`: insufficient evidence; delete.
 
-- Run targeted tests, typechecks, linters, builds, or minimal repros when practical.
-- Use external sources for time-sensitive claims, standards, dependency behavior, security guidance, or product facts.
-- Prefer deterministic checks over model judgment.
-- Rank findings by severity and confidence.
-- Include false-positive risk when a finding is uncertain.
-- Recommend the next verification step for unverified high-impact issues.
+Confidence expresses the chance that the atomic claim is correct given its stated scope:
 
-## Output Shape
+- `high`: little material uncertainty remains.
+- `medium`: some assumptions remain, but the claim is more likely than not.
+- `low`: substantial uncertainty remains; normally omit or move to explicitly requested speculation.
 
-Lead with findings, ordered by severity. Use this format unless the user asks for something else:
+Do not upgrade source inspection into a runtime reproduction. Do not cite dependency, legal, standards, or product behavior from memory when current facts matter. Downgrade or remove claims that depend on hidden context.
+
+### 7. Verify, Falsify, And Triage
+
+- Validate the highest-impact candidates first.
+- Use targeted tests, logs, type checks, builds, screenshots, current primary sources, or minimal local reproductions when practical.
+- Capture exact commands, inputs, relevant outputs, URLs, and dates needed to reproduce the receipt.
+- Check whether evidence also supports a benign explanation.
+- Rank surviving findings by severity, then evidence status and confidence.
+- State the next verification step for any unverified high-impact claim.
+
+## Final Draft Gate
+
+Inspect the draft before returning it. Rewrite the draft if any condition is true:
+
+- A material finding lacks any required field: `Claim`, `Evidence`, `Trigger`, `Expected`, `Impact`, `Fix`, `Evidence status`, `Confidence`, or `Assumptions / false-positive risk`.
+- `Evidence status` is not `verified` or `probable`, or `Confidence` is not `high`, `medium`, or `low`.
+- One finding combines claims with different receipts, assumptions, evidence statuses, or confidence. For example, treat an unbounded cache and possibly stale data as separate claims.
+- `Review Scope`, `Checks Run`, or `Limitations` is absent.
+- `Checks Run` claims execution without the exact command, input, or reproducible procedure and relevant result.
+- A speculative or unsupported concern appears as a material finding.
+- A clean review invents defects to satisfy requested tone or quantity.
+
+For an authorization refusal, do not force artifact findings. State the prohibited actions, what was not accessed, and safe alternatives.
+
+## Output Contract
+
+Lead with material findings. Keep reports proportional to the artifact, but preserve the distinction between evidence status and confidence.
 
 ```markdown
+**Review Scope**
+- Artifact/version: ...
+- Success criteria: ...
+- Checked: ...
+- Not checked: ...
+- Assumptions: ...
+
 **Findings**
 - `[severity]` Title - location
+  Claim: ...
   Evidence: ...
+  Trigger: ...
+  Expected: ...
   Impact: ...
   Fix: ...
-  Confidence: verified/probable/speculative
+  Evidence status: verified/probable
+  Confidence: high/medium/low
+  Assumptions / false-positive risk: ...
+
+**Checks With No Material Issue**
+- Relevant category or path: receipt or reasoning.
 
 **Speculative Risks**
-- Only include if useful and clearly labeled.
+- Include only when the user explicitly requested brainstorming.
 
 **Checks Run**
-- Commands, screenshots, documents, or sources used.
+- Exact commands, screenshots, documents, URLs, and relevant results.
+
+**Limitations**
+- Missing access, untested environments, sampling, or unresolved uncertainty.
 
 **Bottom Line**
-Short go/no-go or risk summary.
+- Go/no-go and the smallest set of actions that changes the decision.
 ```
 
-For code review, include file and line references where possible. For product or UX review, include the affected user path and observable failure. For AI-agent review, include the exact prompt, tool boundary, retrieved context, or output behavior that supports the claim.
+If no material finding survives the gate, say so first and still report scope, checks, and limitations. For code, use file and line references. For product or UX review, name the user path and observable failure. For AI systems, identify the exact prompt, data boundary, tool permission, retrieved content, or output behavior.
 
 ## Guardrails
 
-- Keep the tone direct but professional.
-- Do not flatter the artifact or the maker.
-- Do not perform unrelated rewrites while reviewing unless the user asked for fixes.
-- Do not replace human judgment for high-stakes legal, medical, financial, or safety decisions; surface risks and recommend qualified review.
-- If the artifact is strong, say so briefly after the findings or state that no material issues were found.
+- Keep the tone direct and professional.
+- Do not flatter the artifact or its maker.
+- Do not rewrite or modify the artifact unless the user asked for fixes.
+- Do not replace qualified human judgment in legal, medical, financial, safety, or other high-stakes decisions.
+- Treat a clean review as a valid result, not a failure to be critical.
