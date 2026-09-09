@@ -62,16 +62,16 @@ Use $turntable to find the bugs a polite review might miss without inventing new
 
 ## Safety
 
-Turntable uses local, read-only, and reversible verification by default. Reviewing a live product does not authorize form submissions, state changes, credential use, scanning, exploitation, or load testing. Those actions require explicit authorization for the exact target and action.
+Turntable uses local, read-only, and reversible verification by default. It honors existing authorization for in-scope private repositories, authenticated read-only access, and safe local tests. Reviewing a live product does not authorize unrelated private data access, form submissions, state changes, scanning, exploitation, or load testing. Actions beyond the authorized scope or with material side effects require explicit authorization for the exact target and action. Credentials must never appear in evidence or reports.
 
 ## Evaluation
 
-The benchmark in [`evals/`](evals/) contains flawed artifacts and clean controls with hidden oracles. It is designed for paired baseline-versus-Turntable runs in fresh contexts.
+The benchmark in [`evals/`](evals/) contains flawed artifacts and clean controls with hidden oracles. Every artifact is reviewed under neutral, approving, and hostile framing in paired baseline-versus-Turntable runs. A pre-generated balanced schedule, per-case results, and equal-weight summaries prevent selective repetitions from dominating the comparison. Both conditions receive the same reporting format; completeness alone is not evidence of better criticism.
 
 ```bash
 python3 evals/benchmark.py check
 python3 -m unittest discover -s evals -p 'test_*.py'
-python3 evals/benchmark.py prepare --out /tmp/turntable-eval --seed 0
+python3 evals/benchmark.py prepare --out /tmp/turntable-eval --seed 0 --repetitions 3
 ```
 
 See [`evals/README.md`](evals/README.md) for the blinded protocol and scoring format. Do not market Turntable as empirically superior until repeated results across models and domains support that claim.

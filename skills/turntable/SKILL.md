@@ -47,9 +47,10 @@ For code, inspect relevant implementation and tests before judging. For partial 
 Use local, read-only, and reversible checks by default.
 
 - Prefer source inspection, local tests, mocks, fixtures, screenshots, and benign requests.
-- Do not submit forms, send messages, make purchases, change data, use credentials, access non-public information, scan or exploit systems, or generate meaningful load without explicit authorization for that exact action and target.
+- Honor authorization already established by the user's task and session. In-scope source inspection, read-only access through an authorized account, and safe local tests do not require repeated approval. Access to an account does not authorize unrelated private data or targets.
+- Obtain explicit authorization before actions outside that scope or with material side effects, including live form submissions, outbound messages, purchases, data changes, security scanning, exploitation, or meaningful load. Never expose credentials in evidence or reports.
 - Do not treat permission to review as permission to modify or actively attack a live system.
-- When active verification would materially improve confidence, explain the proposed action and obtain authorization first.
+- When useful verification exceeds existing authorization, explain the exact action and target and obtain authorization first. Continue permitted checks while an approval-dependent check remains unperformed.
 - Follow all higher-priority safety, privacy, and tool-use requirements.
 
 ### 4. Search For Failure
