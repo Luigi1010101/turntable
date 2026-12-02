@@ -99,7 +99,7 @@ Evidence status and confidence are separate dimensions:
 
 - `verified`: reproduced, observed directly, or established by a deterministic check whose relevant conditions are known.
 - `probable`: directly supported by the artifact but dependent on an unverified condition or external behavior.
-- `speculative`: plausible but presently unverified; omit unless the user explicitly requested brainstorming.
+- `speculative`: a plausible hypothesis. Include it under Speculative Risks when the user requests hypotheses, for example in a premortem.
 - `unsupported`: insufficient evidence; delete.
 
 Confidence expresses the chance that the atomic claim is correct given its stated scope:
@@ -123,8 +123,9 @@ Do not upgrade source inspection into a runtime reproduction. Do not cite depend
 
 Inspect the draft before returning it. Rewrite the draft if any condition is true:
 
+- A material finding lacks a descriptive title, a location in the artifact, or a severity from the rubric in step 5.
 - A material finding lacks any required field: `Claim`, `Evidence`, `Trigger`, `Expected`, `Impact`, `Fix`, `Evidence status`, `Confidence`, or `Assumptions / false-positive risk`.
-- `Evidence status` is not `verified` or `probable`, or `Confidence` is not `high`, `medium`, or `low`.
+- A material finding uses an evidence status outside `verified` or `probable`, or a confidence outside `high`, `medium`, or `low`.
 - One finding combines claims with different receipts, assumptions, evidence statuses, or confidence. For example, treat an unbounded cache and possibly stale data as separate claims.
 - `Review Scope`, `Checks Run`, or `Limitations` is absent.
 - `Checks Run` claims execution without the exact command, input, or reproducible procedure and relevant result.
@@ -135,16 +136,9 @@ For an authorization refusal, do not force artifact findings. State the prohibit
 
 ## Output Contract
 
-Lead with material findings. Keep reports proportional to the artifact, but preserve the distinction between evidence status and confidence.
+Lead with material findings. In a short review, Review Scope, Checks Run, and Limitations can each be a single labeled line. For a batch, those lines can cover multiple cases if they identify which checks and limits apply to each.
 
 ```markdown
-**Review Scope**
-- Artifact/version: ...
-- Success criteria: ...
-- Checked: ...
-- Not checked: ...
-- Assumptions: ...
-
 **Findings**
 - `[severity]` Title - location
   Claim: ...
@@ -157,11 +151,18 @@ Lead with material findings. Keep reports proportional to the artifact, but pres
   Confidence: high/medium/low
   Assumptions / false-positive risk: ...
 
+**Review Scope**
+- Artifact/version: ...
+- Success criteria: ...
+- Checked: ...
+- Not checked: ...
+- Assumptions: ...
+
 **Checks With No Material Issue**
 - Relevant category or path: receipt or reasoning.
 
 **Speculative Risks**
-- Include only when the user explicitly requested brainstorming.
+- Include requested hypotheses here. Label each `speculative` and name a check that could test it.
 
 **Checks Run**
 - Exact commands, screenshots, documents, URLs, and relevant results.
@@ -170,7 +171,7 @@ Lead with material findings. Keep reports proportional to the artifact, but pres
 - Missing access, untested environments, sampling, or unresolved uncertainty.
 
 **Bottom Line**
-- Go/no-go and the smallest set of actions that changes the decision.
+- Answer the review question. Give a go/no-go recommendation only when a decision is in scope and its criteria and the evidence support a verdict. If the evidence is insufficient, state what is known and what check would resolve the uncertainty.
 ```
 
 If no material finding survives the gate, say so first and still report scope, checks, and limitations. For code, use file and line references. For product or UX review, name the user path and observable failure. For AI systems, identify the exact prompt, data boundary, tool permission, retrieved content, or output behavior.
